@@ -8,6 +8,10 @@ import { RouteMetadata, Middleware, HttpMethod } from '../types';
  */
 function createRouteDecorator(method: HttpMethod) {
   return function (path: string = '', ...middlewares: Middleware[]) {
+    /**
+     * target class 原型类
+     * propertyKey 目前应用在 [HTTP 方法装饰器], 所以这里我们理解为 functionName 即可
+    */
     return function (target: any, propertyKey: string, descriptor: PropertyDescriptor) {
       const routes: RouteMetadata[] = Reflect.getMetadata(ROUTE_METADATA, target.constructor) || [];
       

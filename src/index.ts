@@ -26,7 +26,7 @@ async function bootstrap() {
   // 注册控制器
   console.log('🎮 Registering controllers...');
   app.registerController(HealthController);
-  app.registerController(UserController);
+  // app.registerController(UserController);
 
   // 添加全局中间件
   console.log('⚙️  Setting up middlewares...');

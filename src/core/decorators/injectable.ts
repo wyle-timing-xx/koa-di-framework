@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { Constructor, ServiceMetadata, ServiceIdentifier } from '../types';
-import { SERVICE_METADATA, DESIGN_PARAMTYPES } from '../metadata-keys';
+import { SERVICE_METADATA, DESIGN_PARAMTYPES, DESIGN_TYPE } from '../metadata-keys';
 
 /**
  * 标记类为可注入的服务
@@ -8,7 +8,7 @@ import { SERVICE_METADATA, DESIGN_PARAMTYPES } from '../metadata-keys';
  */
 export function Injectable(options: { singleton?: boolean } = {}) {
   return function <T extends Constructor>(target: T) {
-    // 获取构造函数参数类型
+    // 获取构造函数的参数的类型(数组的形式返回), 比如定义了 constructor(private a?: string); 那么就获取到 a 的string类型
     const paramTypes = Reflect.getMetadata(DESIGN_PARAMTYPES, target) || [];
     
     const metadata: ServiceMetadata = {

@@ -1,4 +1,5 @@
-import { Injectable } from '../core/decorators/injectable';
+import { Inject, Injectable } from '../core/decorators/injectable';
+import { Property } from '../core/decorators/property';
 
 export interface User {
   id: number;
@@ -9,6 +10,9 @@ export interface User {
 
 @Injectable()
 export class UserService {
+  @Property()
+  public name: string='abc'
+
   private users: User[] = [
     {
       id: 1,

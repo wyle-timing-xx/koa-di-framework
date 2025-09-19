@@ -14,7 +14,8 @@ import {
 import { 
   CONTROLLER_METADATA, 
   ROUTE_METADATA, 
-  PARAM_METADATA 
+  PARAM_METADATA, 
+  DESIGN_PARAMTYPES
 } from './metadata-keys';
 
 export class Application {
@@ -89,12 +90,13 @@ export class Application {
     console.log(`🎮 Registering controller: ${ControllerClass.name}`);
     
     const controllerMetadata: ControllerMetadata = Reflect.getMetadata(CONTROLLER_METADATA, ControllerClass);
+    console.log(controllerMetadata, "controllerMetadata");
     
     if (!controllerMetadata) {
       throw new Error(`Class ${ControllerClass.name} is not marked with @Controller decorator`);
     }
 
-    // 注册控制器为服务
+    // 注册控制器为服务, 因为控制器里也需要依赖注入, 并且路由也需要到它 , 所以需要注册为服务
     this.container.autoRegister(ControllerClass);
 
     // 获取路由元数据
@@ -114,8 +116,10 @@ export class Application {
       const fullPath = `${controllerPath}${routePath}`.replace(/\/+/g, '/');
       
       console.log(`📌 Registering route: ${route.method.toUpperCase()} ${fullPath}`);
+      
       // @ts-ignore
       this.router[route.method](fullPath, ...route.middlewares, async (ctx, next) => {
+        
         try {
           const controllerInstance = this.container.get(ControllerClass);
           // @ts-ignore
@@ -144,14 +148,12 @@ export class Application {
   }
 
   /**
-   * 解析方法参数
+   * 解析方法参数, 意思就是解析  Body Header Post Ctx 等等
    */
   private resolveMethodParameters(ctx: Koa.Context, target: Constructor, propertyKey: string): any[] {
     const paramMetadata: ParamMetadata[] = Reflect.getMetadata(PARAM_METADATA, target.prototype, propertyKey) || [];
-    const paramTypes = Reflect.getMetadata('design:paramtypes', target.prototype, propertyKey) || [];
-    
+    const paramTypes = Reflect.getMetadata(DESIGN_PARAMTYPES, target.prototype, propertyKey) || [];
     const args: any[] = new Array(paramTypes.length);
-
     paramMetadata.forEach(param => {
       switch (param.type) {
         case 'body':
@@ -171,7 +173,6 @@ export class Application {
           break;
       }
     });
-
     return args;
   }
 

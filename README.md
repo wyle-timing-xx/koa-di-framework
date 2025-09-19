@@ -203,9 +203,11 @@ const dbService = container.get(DatabaseService);
 ## 项目详细介绍
 
 ### 项目概述
+
 这是一个我基于 Koa 和 TypeScript 开发的轻量级依赖注入框架。项目的核心理念是通过装饰器模式实现类似于 Spring Boot 或 NestJS 的开发体验，但保持 Koa 的轻量级特性。
 
 ### 技术栈与架构设计
+
 - **核心框架**: Koa.js - 选择它是因为其洋葱模型的中间件机制和轻量级特性
 - **语言**: TypeScript - 提供类型安全和装饰器支持
 - **元编程**: reflect-metadata - 实现装饰器元数据的存储和读取
@@ -214,6 +216,7 @@ const dbService = container.get(DatabaseService);
 ### 核心功能模块
 
 #### 1. 依赖注入容器 (Container)
+
 ```typescript
 // 核心实现思路
 class Container {
@@ -233,12 +236,14 @@ class Container {
 ```
 
 #### 2. 装饰器系统
+
 - `@Injectable`: 标记服务可注入
 - `@Controller`: 定义控制器和路由前缀
 - `@Get/@Post/@Put/@Delete`: HTTP 方法路由
 - `@Body/@Param/@Query`: 参数注入
 
 #### 3. 应用生命周期管理
+
 从启动到请求处理的完整流程控制，包括服务注册、路由注册、中间件设置等。
 
 ---
@@ -248,6 +253,7 @@ class Container {
 ### Q1: 为什么选择自己实现依赖注入框架，而不是使用现有的如 NestJS？
 
 **A**: 主要考虑几个方面：
+
 1. **学习目的**: 深入理解依赖注入的底层实现原理
 2. **性能考虑**: NestJS 基于 Express，我们项目需要 Koa 的性能优势
 3. **轻量级需求**: 现有框架功能过于庞大，我们只需要核心的 DI 功能
@@ -301,6 +307,7 @@ const routes = Reflect.getMetadata(ROUTE_METADATA, ControllerClass) || [];
 ```
 
 **关键点**:
+
 1. 元数据存储在构造函数或原型上
 2. 使用唯一的 Symbol 作为键避免冲突
 3. 参数装饰器需要特别处理 `parameterIndex`
@@ -308,28 +315,30 @@ const routes = Reflect.getMetadata(ROUTE_METADATA, ControllerClass) || [];
 ### Q4: 请求处理的完整流程是怎样的？性能瓶颈在哪里？
 
 **A**: 流程如下：
+
 1. **HTTP 请求到达** → Koa 中间件链
-2. **路由匹配** → Koa Router 找到对应处理器  
+2. **路由匹配** → Koa Router 找到对应处理器
 3. **依赖注入** → Container.get() 获取控制器实例
 4. **参数解析** → 根据装饰器元数据从 ctx 提取参数
 5. **方法执行** → 调用控制器方法
 6. **响应返回** → 设置 ctx.body
 
 **性能瓶颈**:
+
 - 每次请求都会进行元数据读取（可以在启动时缓存）
 - 参数解析过程中的类型转换
 - 依赖实例创建（已通过单例模式优化）
 
 ### Q5: 如果要支持异步中间件和装饰器，你会怎么设计？
 
-**A**: 
+**A**:
 
 ```typescript
 // 异步装饰器
 export function AsyncValidate(schema: any) {
   return function(target: any, propertyKey: string, descriptor: PropertyDescriptor) {
     const originalMethod = descriptor.value;
-    
+  
     descriptor.value = async function(...args: any[]) {
       await validateAsync(schema, args[0]); // 异步验证
       return originalMethod.apply(this, args);
@@ -349,9 +358,11 @@ class Application {
 
 ### Q6: 如何保证类型安全？特别是在运行时的依赖注入过程中？
 
-**A**: 
+**A**:
+
 1. **编译时检查**: TypeScript 的静态类型检查
-2. **运行时验证**: 
+2. **运行时验证**:
+
 ```typescript
 class Container {
   get<T>(token: Constructor<T>): T {
@@ -364,11 +375,12 @@ class Container {
   }
 }
 ```
+
 3. **装饰器类型约束**: 使用泛型确保参数类型正确
 
 ### Q7: 项目的可扩展性如何？如果要添加新功能怎么办？
 
-**A**: 
+**A**:
 设计了良好的扩展点：
 
 ```typescript
@@ -395,14 +407,16 @@ class Application {
 
 ### Q8: 在生产环境中，这个框架可能遇到什么问题？
 
-**A**: 
+**A**:
+
 1. **内存泄漏**: 单例服务如果持有大量数据
 2. **启动时间**: 大量服务注册时的反射操作
 3. **错误处理**: 需要更完善的错误边界
 4. **监控**: 缺少性能指标和链路追踪
 5. **测试**: 需要更好的 mock 和测试工具支持
 
-**解决方案**: 
+**解决方案**:
+
 - 添加内存监控和清理机制
 - 实现服务懒加载
 - 集成 APM 工具
@@ -410,14 +424,16 @@ class Application {
 
 ### Q9: 相比于其他主流框架，你的实现有什么优势和劣势？
 
-**A**: 
+**A**:
 **优势**:
+
 - 轻量级，启动快
 - 基于 Koa，性能好
 - 代码简洁，易于理解和定制
 - TypeScript 原生支持
 
 **劣势**:
+
 - 生态不如成熟框架丰富
 - 缺少高级功能（如微服务支持、ORM 集成等）
 - 社区支持有限
@@ -425,27 +441,34 @@ class Application {
 
 ### Q10: 如果让你重新设计这个项目，你会做哪些改进？
 
-**A**: 
+**A**:
+
 1. **架构层面**:
+
    - 引入插件系统，提高可扩展性
    - 分离核心和扩展功能
    - 支持多种依赖注入模式（构造函数、属性、方法注入）
-
 2. **性能优化**:
+
    - 元数据预编译和缓存
    - 服务懒加载和作用域管理
    - 更高效的路由匹配算法
-
 3. **开发体验**:
+
    - 更完善的 CLI 工具
    - 代码生成器
    - 更好的错误提示和调试支持
-
 4. **生产特性**:
+
    - 配置管理系统
    - 健康检查和监控
    - 更完善的日志系统
 
 ---
 
-这个项目展现了我在**系统设计**、**框架开发**、**TypeScript 高级特性**、**元编程**等方面的技术能力，同时也体现了对**软件架构**和**工程实践**的理解。
+## 为什么 services 和 controller 同时需要 autoRegister 和 @Injectable 呢
+
+核心原因是两者的职责不同
+
+1. @Injectable 是负责标记用的, 告诉框架, 这个类是可以被依赖注入的, 但是不会被注册, 因为需要符合框架的单一原则
+2. autoRegister 是负责将传进来的服务, 注册到容器里面去, 供全局使用

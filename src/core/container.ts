@@ -8,9 +8,9 @@ import {
 import { SERVICE_METADATA, DESIGN_PARAMTYPES } from './metadata-keys';
 
 export class Container implements DIContainer {
-  private services = new Map<ServiceIdentifier, Constructor>();
-  private singletons = new Map<ServiceIdentifier, any>();
-  private metadata = new Map<ServiceIdentifier, ServiceMetadata>();
+  private services = new Map<ServiceIdentifier, Constructor>(); // 这里的services 不是说 koa 里面的 services, 而是说 依赖注入的 services, 注意不要混淆
+  private singletons = new Map<ServiceIdentifier, any>(); // 默认是单例模式
+  private metadata = new Map<ServiceIdentifier, ServiceMetadata>(); // 存储服务元数据
 
   /**
    * 注册服务
@@ -21,13 +21,18 @@ export class Container implements DIContainer {
     options: Partial<ServiceMetadata> = {}
   ): void {
     const serviceMetadata: ServiceMetadata = {
-      identifier,
-      singleton: options.singleton !== false,
-      factory: options.factory,
-      dependencies: options.dependencies || Reflect.getMetadata(DESIGN_PARAMTYPES, target) || [],
+      identifier, // 服务标识符
+      singleton: options.singleton !== false, // 是否是单例模式
+      factory: options.factory, // 可选, 工厂函数
+      dependencies: options.dependencies || Reflect.getMetadata(DESIGN_PARAMTYPES, target) || [], // 可选, 依赖的参数类型
     };
     // @ts-ignore
     this.services.set(identifier, target);
+    /*
+    这里为什么要存储元数据呢? 因为需要知道这个服务是单例模式还是原型模式, 以及依赖的参数类型
+    这样在创建实例的时候, 就可以知道需要注入哪些参数
+    来存储每个服务的配置信息和元数据，它是依赖注入容器的"大脑"。
+    */
     this.metadata.set(identifier, serviceMetadata);
   }
 
@@ -36,7 +41,6 @@ export class Container implements DIContainer {
    */
   autoRegister<T extends Constructor>(target: T): void {
     const metadata: ServiceMetadata = Reflect.getMetadata(SERVICE_METADATA, target);
-    
     if (!metadata) {
       throw new Error(`Class ${target.name} is not marked with @Injectable decorator`);
     }

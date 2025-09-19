@@ -1,7 +1,7 @@
 import { Injectable } from '../core/decorators/injectable';
 import { Controller } from '../core/decorators/controller';
-import { Get } from '../core/decorators/routes';
-import { Ctx } from '../core/decorators/params';
+import { Get, Post } from '../core/decorators/routes';
+import { Body, Ctx, Param, Query } from '../core/decorators/params';
 import { LoggerService } from '../services/logger.service';
 import { Context } from 'koa';
 
@@ -10,9 +10,10 @@ import { Context } from 'koa';
 export class HealthController {
   constructor(private logger: LoggerService) {}
 
-  @Get()
-  async checkHealth(@Ctx() ctx: Context) {
+  @Get('/:id')
+  async checkHealth(@Ctx() ctx: Context, @Param('id') id: string, @Query() name: number) {
     this.logger.info('Health check requested');
+    
     
     const healthInfo = {
       status: 'ok',
@@ -30,5 +31,9 @@ export class HealthController {
   @Get('/ping')
   async ping() {
     return { message: 'pong' };
+  }
+  @Post('/submit')
+  async submit(@Param("name") name: string) {
+    return { message: name };
   }
 }

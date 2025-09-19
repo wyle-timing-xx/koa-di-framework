@@ -8,7 +8,6 @@ import { ParamMetadata } from '../types';
 function createParamDecorator(type: ParamMetadata['type'], name?: string) {
   return function (target: any, propertyKey: string, parameterIndex: number) {
     const existingParams: ParamMetadata[] = Reflect.getMetadata(PARAM_METADATA, target, propertyKey) || [];
-    
     existingParams[parameterIndex] = {
       type,
       name,
